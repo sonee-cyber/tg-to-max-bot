@@ -8,6 +8,7 @@ VK_PEER = os.getenv("VK_CHANNEL_PEER_ID")
 MAX_CHAT = os.getenv("MAX_SOURCE_CHAT_ID")
 
 print("NEW BOT MAX->VK_CHANNEL started", flush=True)
+print("WATCH CHAT:", MAX_CHAT, flush=True)
 
 offset = 0
 
@@ -23,10 +24,15 @@ while True:
         for u in updates:
             offset = u.get("update_id", offset) + 1
             msg = u.get("message", {})
-            if str(msg.get("chat_id")) != str(MAX_CHAT):
+            print("UPDATE:", u, flush=True)
+            chat_id = msg.get("chat_id")
+            body = msg.get("body") or {}
+            text = msg.get("text") or body.get("text") or ""
+            if str(chat_id) != str(MAX_CHAT):
+                print("SKIP OTHER CHAT:", chat_id, flush=True)
                 continue
-            text = msg.get("text") or ""
             if not text:
+                print("SKIP NO TEXT", flush=True)
                 continue
             print("Got from MAX:", text[:100], flush=True)
             vk = requests.post(
