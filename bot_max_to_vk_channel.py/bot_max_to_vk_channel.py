@@ -15,9 +15,13 @@ print("WATCH CHAT:", MAX_CHAT, flush=True)
 seen = set()
 first_run = True
 
+def get_mid(msg):
+    body = msg.get("body") or {}
+    return body.get("mid") or msg.get("mid") or msg.get("id")
+
 def get_text(msg):
     body = msg.get("body") or {}
-    return msg.get("text") or body.get("text") or ""
+    return body.get("text") or msg.get("text") or ""
 
 def send_vk(text):
     vk = requests.post(
@@ -42,24 +46,26 @@ while True:
             timeout=20,
             verify=False
         )
-        print("HISTORY STATUS:", r.status_code, r.text[:600], flush=True)
+        print("HISTORY STATUS:", r.status_code, flush=True)
         data = r.json()
         msgs = data.get("messages") or data.get("data") or []
 
         if msgs and first_run:
-            last = msgs[-1]
+            # MAX присылает новые сверху, поэтому последний = msgs[0]
+            last = msgs[0]
             text = get_text(last)
             print("FIRST RUN - SEND LAST:", text[:100], flush=True)
             if text:
                 send_vk(text)
             for m in msgs:
-                mid = m.get("mid") or m.get("id") or m.get("message_id")
+                mid = get_mid(m)
                 if mid:
                     seen.add(mid)
             first_run = False
         else:
+            # Идём снизу вверх, чтобы посты шли по порядку
             for m in reversed(msgs):
-                mid = m.get("mid") or m.get("id") or m.get("message_id")
+                mid = get_mid(m)
                 text = get_text(m)
                 if not text or mid in seen:
                     continue
