@@ -34,22 +34,20 @@ def send_vk(text):
 while True:
     try:
         r = requests.get(
-            f"https://platform-api.max.ru/v1/bots/chats/{MAX_CHAT}/messages",
-            params={"access_token": MAX_TOKEN, "count": 5},
+            "https://platform-api2.max.ru/messages",
+            params={"access_token": MAX_TOKEN, "chat_id": MAX_CHAT, "count": 5},
             timeout=20
         )
-        print("HISTORY STATUS:", r.status_code, r.text[:500], flush=True)
+        print("HISTORY STATUS:", r.status_code, r.text[:600], flush=True)
         data = r.json()
         msgs = data.get("messages") or data.get("data") or []
 
         if msgs and first_run:
-            # ПЕРВЫЙ ЗАПУСК: отправляем самое последнее сообщение - это тест
             last = msgs[-1]
             text = get_text(last)
             print("FIRST RUN - SEND LAST:", text[:100], flush=True)
             if text:
                 send_vk(text)
-            # Все остальные помечаем как виденные, чтобы не дублировать
             for m in msgs:
                 mid = m.get("mid") or m.get("id") or m.get("message_id")
                 if mid:
