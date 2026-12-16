@@ -37,7 +37,8 @@ while True:
     try:
         r = requests.get(
             "https://platform-api2.max.ru/messages",
-            params={"access_token": MAX_TOKEN, "chat_id": MAX_CHAT, "count": 5},
+            params={"chat_id": MAX_CHAT, "count": 5},
+            headers={"Authorization": f"Bearer {MAX_TOKEN}"},
             timeout=20,
             verify=False
         )
