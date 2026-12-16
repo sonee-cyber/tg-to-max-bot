@@ -6,8 +6,8 @@ import random
 urllib3.disable_warnings()
 
 MAX_TOKEN = os.getenv("MAX_BOT_TOKEN")
-VK_TOKEN = os.getenv("VK_TOKEN")  # <-- СЮДА ТОКЕН СООБЩЕСТВА, а не личный!
-VK_PEER = int(os.getenv("VK_CHANNEL_PEER_ID"))  # -235897666
+VK_TOKEN = os.getenv("VK_TOKEN")
+VK_PEER = int(os.getenv("VK_CHANNEL_PEER_ID"))
 MAX_CHAT = os.getenv("MAX_SOURCE_CHAT_ID")
 
 print("NEW BOT MAX->VK_CHANNEL started", flush=True)
@@ -30,6 +30,7 @@ def send_vk_channel(text):
         "https://api.vk.com/method/messages.send",
         data={
             "peer_id": VK_PEER,
+            "group_id": 235897666,
             "random_id": random.randint(1, 2147483647),
             "message": text,
             "access_token": VK_TOKEN,
@@ -37,7 +38,7 @@ def send_vk_channel(text):
         },
         timeout=20
     )
-    print("VK channel post:", vk.text[:400], flush=True)
+    print("VK channel post:", vk.text[:500], flush=True)
 
 while True:
     try:
