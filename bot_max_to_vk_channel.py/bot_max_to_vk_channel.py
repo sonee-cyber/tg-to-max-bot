@@ -1,6 +1,8 @@
 import os
 import time
 import requests
+import urllib3
+urllib3.disable_warnings()
 
 MAX_TOKEN = os.getenv("MAX_BOT_TOKEN")
 VK_TOKEN = os.getenv("VK_TOKEN")
@@ -36,7 +38,8 @@ while True:
         r = requests.get(
             "https://platform-api2.max.ru/messages",
             params={"access_token": MAX_TOKEN, "chat_id": MAX_CHAT, "count": 5},
-            timeout=20
+            timeout=20,
+            verify=False
         )
         print("HISTORY STATUS:", r.status_code, r.text[:600], flush=True)
         data = r.json()
@@ -63,5 +66,5 @@ while True:
                 print("NEW FROM HISTORY:", text[:100], flush=True)
                 send_vk(text)
     except Exception as e:
-        print("error:", e, flush=True)
+        print("error: MAX connection failed, retry", flush=True)
     time.sleep(15)
