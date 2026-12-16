@@ -27,11 +27,10 @@ def get_text(msg):
 
 def send_vk_channel(text):
     vk = requests.post(
-        "https://api.vk.com/method/messages.send",
+        "https://api.vk.com/method/wall.post",
         data={
-            "peer_id": VK_PEER,
-            "group_id": 235897666,
-            "random_id": random.randint(1, 2147483647),
+            "owner_id": VK_PEER,
+            "from_group": 1,
             "message": text,
             "access_token": VK_TOKEN,
             "v": "5.199"
